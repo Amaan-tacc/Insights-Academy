@@ -2,6 +2,7 @@ import dotenv from "dotenv";
 import dns from "node:dns";
 
 dotenv.config({ path: new URL("../.env", import.meta.url) });
+dotenv.config({ path: new URL("../../.env", import.meta.url) });
 
 const dnsServers = String(process.env.DNS_SERVERS || "")
   .split(",")
@@ -88,3 +89,4 @@ export const config = {
   },
 
 };
+
