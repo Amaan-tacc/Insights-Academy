@@ -7,7 +7,17 @@ import TeacherAttendance from "../models/TeacherAttendance.js";
 import TeacherCard from "../models/TeacherCard.js";
 
 export async function connectDB() {
-  const uri = process.env.MONGO_URI;
+  let uri = process.env.MONGO_URI;
+  // Encode reserved characters only when the original URI is invalid. Already
+  // encoded passwords remain untouched, avoiding accidental double encoding.
+  if (uri) {
+    const match = uri.match(/^(mongodb(?:\+srv)?:\/\/[^:]+:)(.*)(@[^@/]+\/.*)$/);
+    if (match && /[:/?#@\[\]]/.test(match[2])) {
+      let password = match[2];
+      try { password = decodeURIComponent(password); } catch { /* raw percent */ }
+      uri = match[1] + encodeURIComponent(password) + match[3];
+    }
+  }
   if (!uri) throw new Error("MONGO_URI is not set in the environment");
 
   mongoose.set("strictQuery", true);
@@ -38,3 +48,4 @@ export async function connectDB() {
   console.log(`[db] connected to MongoDB (${mongoose.connection.name})`);
   mongoose.connection.on("error", (error) => console.error("[db] connection error:", error.message));
 }
+
