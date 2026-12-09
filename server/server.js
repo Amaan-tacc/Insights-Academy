@@ -3,6 +3,8 @@ import { config } from "./config/env.js";
 import { connectDB } from "./config/db.js";
 import app from "./app.js";
 import mongoose from "mongoose";
+import User from "./models/User.js";
+import { bootstrapAdmin } from "./utils/bootstrapAdmin.js";
 
 async function start() {
   let ready = false;
@@ -25,6 +27,7 @@ async function start() {
     server.close(async () => { await mongoose.disconnect(); process.exit(0); });
   });
   await connectDB();
+  if (await bootstrapAdmin(User)) console.log("[server] initial administrator created; remove bootstrap settings");
   ready = true;
 }
 
